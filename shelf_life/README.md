@@ -13,14 +13,14 @@ and race to stock their pantries.
 - D-pad: choose. A: take, then place. B: back.
 
 `game/` is the rules and drawing (no hardware), `fw/` runs it on the board through
-`../bb_common/hal`.
+`../../bb_common/hal`.
 
 ```
 (cd game && cargo test --release)
 (cd fw && cargo build --release)
-../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/shelflife
-../bb_common/tools/web.sh               # play it in a browser
-../bb_common/tools/console.py 3 stat    # or demo: it plays itself
+../../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/shelflife
+../../bb_common/tools/web.sh               # play it in a browser
+../../bb_common/tools/console.py 3 stat    # or demo: it plays itself
 ```
 
 Last updated: 2026-12-29 15:46:26 EST

@@ -11,14 +11,14 @@ while blind moles hunt them by sound.
 - Blue moles, from level 2, put lights out.
 
 `game/` is the rules and drawing (no hardware), `fw/` runs it on the board through
-`../bb_common/hal`.
+`../../bb_common/hal`.
 
 ```
 (cd game && cargo test --release)
 (cd fw && cargo build --release)
-../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/glow-burrow
-../bb_common/tools/web.sh               # play it in a browser
-../bb_common/tools/console.py 3 stat    # or demo: it plays itself; wash: fade a retained image
+../../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/glow-burrow
+../../bb_common/tools/web.sh               # play it in a browser
+../../bb_common/tools/console.py 3 stat    # or demo: it plays itself; wash: fade a retained image
 ```
 
 Last updated: 2026-12-29 15:46:26 EST

@@ -5,7 +5,7 @@ edition = "2021"
 description = "Point of Disorder on the BattleBoy"
 
 [dependencies]
-bb-hal = { path = "../../bb_common/hal" }
+bb-hal = { path = "../../../bb_common/hal" }
 disorder-game = { path = "../game" }
 embassy-executor = { version = "0.9", features = ["executor-thread"] }
 embassy-sync = "0.6"
@@ -16,7 +16,7 @@ cortex-m-rt = "0.7"
 defmt = "1.0"
 embassy-executor = { version = "0.9", features = ["arch-cortex-m", "defmt"] }
 
-# In a browser: ../bb_common/tools/web.sh fw
+# In a browser: ../../bb_common/tools/web.sh fw
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 embassy-executor = { version = "0.9", features = ["arch-wasm"] }
 wasm-bindgen = "0.2"

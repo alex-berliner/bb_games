@@ -14,14 +14,14 @@ meeting-room junk across a chalkboard and tie up their rivals in red tape.
 - SCHISM: a duel. Loop the other ship to take a heart.
 
 `game/` is the rules and drawing (no hardware), `fw/` runs it on the board through
-`../bb_common/hal`.
+`../../bb_common/hal`.
 
 ```
 (cd game && cargo test --release)
 (cd fw && cargo build --release)
-../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/disorder
-../bb_common/tools/web.sh               # play it in a browser
-../bb_common/tools/console.py 3 stat    # or demo: it plays itself
+../../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/disorder
+../../bb_common/tools/web.sh               # play it in a browser
+../../bb_common/tools/console.py 3 stat    # or demo: it plays itself
 ```
 
 Last updated: 2026-12-29 15:46:26 EST
