@@ -1,0 +1,8 @@
+[package]
+name = "shelflife-game"
+version = "0.1.0"
+edition = "2021"
+description = "Shelf Life's rules and drawing, with no hardware in them"
+
+[dependencies]
+font8x8 = { version = "0.3", default-features = false }
