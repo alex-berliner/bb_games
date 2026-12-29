@@ -2,6 +2,7 @@
 name = "disorder"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Point of Disorder on the BattleBoy"
 
 [dependencies]

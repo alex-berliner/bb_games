@@ -22,4 +22,6 @@ cd bb_games
 The two repos must sit side by side. Inside one game's directory, `../../bb_common/tools/web.sh`
 runs just that game. Nothing leaves your computer.
 
-Last updated: 2026-12-29 15:56:27 EST
+MIT licensed: see [LICENSE](LICENSE).
+
+Last updated: 2026-12-29 16:13:38 EST

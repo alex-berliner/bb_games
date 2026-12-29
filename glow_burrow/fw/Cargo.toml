@@ -2,6 +2,7 @@
 name = "glow-burrow"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Glow Burrow on the BattleBoy"
 
 [dependencies]
