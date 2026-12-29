@@ -1,0 +1,21 @@
+[package]
+name = "glow-burrow"
+version = "0.1.0"
+edition = "2021"
+description = "Glow Burrow on the BattleBoy"
+
+[dependencies]
+bb-hal = { path = "../../bb_common/hal" }
+glow-burrow-game = { path = "../game" }
+cortex-m-rt = "0.7"
+defmt = "1.0"
+embassy-executor = { version = "0.9", features = ["arch-cortex-m", "executor-thread", "defmt"] }
+embassy-sync = "0.6"
+embassy-time = { version = "0.5", features = ["defmt"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# In the ELF only: names the line `:panic` reports.
+debug = "line-tables-only"
