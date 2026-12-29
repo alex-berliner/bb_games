@@ -2,7 +2,7 @@
 //! Console: `stat` says what the game is doing, `demo` lets it play itself (again to stop),
 //! `wash` alternates white and black for 30 seconds to fade a retained image (any button ends it).
 
-#![no_std]
+#![cfg_attr(target_os = "none", no_std)]
 #![no_main]
 
 extern crate alloc;
