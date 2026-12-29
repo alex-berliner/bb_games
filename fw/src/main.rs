@@ -1,6 +1,6 @@
 //! Glow Burrow on the BattleBoy: buttons in, frames out, 60 times a second.
 //! Console: `stat` says what the game is doing, `demo` lets it play itself (again to stop),
-//! `wash` alternates white and black for 5 minutes to fade a retained image (any button ends it).
+//! `wash` alternates white and black for 30 seconds to fade a retained image (any button ends it).
 
 #![no_std]
 #![no_main]
@@ -22,7 +22,7 @@ static TAPPED: [AtomicU16; 2] = [AtomicU16::new(0), AtomicU16::new(0)];
 static DEMO: AtomicBool = AtomicBool::new(false);
 static STAT: AtomicBool = AtomicBool::new(false);
 static WASH: AtomicBool = AtomicBool::new(false);
-const WASH_S: u32 = 300;
+const WASH_S: u32 = 30;
 
 fn on_key(k: KeyEvent) {
     if k.action == Action::Press {
