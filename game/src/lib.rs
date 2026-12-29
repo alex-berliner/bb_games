@@ -2,7 +2,8 @@
 //!
 //! A dash pins tape to the board where it starts and ends; the tape runs on from the last pin to
 //! the ship. Whatever a closed loop of tape surrounds is dealt with, and the two ships' tapes
-//! can close a loop together. SOLIDARITY is co-op against waves of rivals, SCHISM is a duel.
+//! can close a loop together: in co-op, ships that touch tie their tapes in a knot, and touching
+//! again closes the loop between the two knots. SOLIDARITY is co-op against waves of rivals, SCHISM is a duel.
 #![no_std]
 
 pub mod draw;
@@ -22,6 +23,12 @@ const MAX_SHOTS: usize = 48;
 const BOSS_EVERY: u32 = 4;
 pub const HORN_FX: u16 = 18;
 pub const LOOP_FX: u16 = 24;
+pub const KNOT_FX: u16 = 20;
+/// Pixels between ships that ties their tapes, and that they must part by to tie again.
+const TIE: i32 = 26;
+const PART: i32 = 44;
+/// Pixels from a partner's pin that ties on to it.
+const TIE_PIN: i32 = 12;
 
 /// One seat's buttons as that seat sees them; `dirs` is up, right, down, left from bit 0.
 #[derive(Clone, Copy, Default)]
@@ -138,6 +145,8 @@ pub enum Phase {
 #[derive(Clone, Copy, Default)]
 pub struct Pin {
     pub at: V,
+    /// Shared with the partner's tape.
+    pub tied: bool,
     born: u32,
 }
 
@@ -222,11 +231,15 @@ impl Ship {
     }
 
     fn pin(&mut self, tick: u32) {
+        self.pin_at(self.pos, tick, false);
+    }
+
+    fn pin_at(&mut self, at: V, tick: u32, tied: bool) {
         if self.n_pins == MAX_PINS {
             self.pins.copy_within(1.., 0);
             self.n_pins -= 1;
         }
-        self.pins[self.n_pins] = Pin { at: self.pos, born: tick };
+        self.pins[self.n_pins] = Pin { at, tied, born: tick };
         self.n_pins += 1;
     }
 
@@ -347,6 +360,12 @@ pub struct Game {
     pub shots: List<Shot, MAX_SHOTS>,
     pub loops: Loops,
     pub quip: usize,
+    /// The last knot tied, for drawing.
+    pub knot_at: V,
+    pub knot_age: u16,
+    /// The ships have not parted since their last knot.
+    together: bool,
+    on_pin: [bool; 2],
     to_spawn: u32,
     spawn_in: u16,
     prev: [Buttons; 2],
@@ -366,6 +385,10 @@ impl Game {
             shots: List::new(Shot { pos: V::default(), vel: V::default(), side: 0 }),
             loops: Loops::new(),
             quip: 0,
+            knot_at: V::default(),
+            knot_age: u16::MAX,
+            together: false,
+            on_pin: [false; 2],
             to_spawn: 0,
             spawn_in: 0,
             prev: [Buttons::default(); 2],
@@ -381,6 +404,7 @@ impl Game {
         self.rivals.n = 0;
         self.shots.n = 0;
         self.loops.age = u16::MAX;
+        self.knot_age = u16::MAX;
         for (seat, s) in self.ships.iter_mut().enumerate() {
             s.hearts = s.hearts.max(1); // a downed ship rejoins
             s.place(seat);
@@ -478,6 +502,7 @@ impl Game {
                     let d = if i == 1 { (d << 2 | d >> 2) & 0xF } else { d };
                     self.fly(i, heading(d), a[i], b[i]);
                 }
+                self.tie();
                 self.move_rivals();
                 self.move_shots();
                 if self.tick % 4 == 0 {
@@ -533,6 +558,40 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// Co-op: join the tapes where the ships touch, or where one flies over the other's pin.
+    fn tie(&mut self) {
+        self.knot_age = self.knot_age.saturating_add(1);
+        if self.mode == Mode::Schism || self.ships.iter().any(|s| s.down()) {
+            return;
+        }
+        let d2 = self.ships[0].pos.dist2(self.ships[1].pos);
+        if d2 > PART * PART {
+            self.together = false;
+        } else if d2 < TIE * TIE && !self.together {
+            self.together = true;
+            self.knot_both();
+        }
+        for i in 0..2 {
+            let me = self.ships[i].pos;
+            let pin = self.ships[1 - i].pins().iter().find(|p| p.at.dist2(me) < TIE_PIN * TIE_PIN).map(|p| p.at);
+            if let (Some(at), false, false) = (pin, self.on_pin[i], self.together) {
+                self.ships[i].pin_at(at, self.tick, true);
+                (self.knot_at, self.knot_age) = (at, 0);
+            }
+            self.on_pin[i] = pin.is_some();
+        }
+    }
+
+    /// Pin both tapes halfway between the ships.
+    fn knot_both(&mut self) {
+        let [a, b] = self.ships.map(|s| s.pos);
+        let at = V { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        for s in &mut self.ships {
+            s.pin_at(at, self.tick, true);
+        }
+        (self.knot_at, self.knot_age) = (at, 0);
     }
 
     fn move_rivals(&mut self) {
@@ -682,6 +741,9 @@ impl Game {
             }
         }
         self.loops.keep(seats, caught);
+        if shared && self.together {
+            self.knot_both(); // the knot that closed this loop starts the next
+        }
     }
 
     fn spawn(&mut self) {

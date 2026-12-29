@@ -20,7 +20,7 @@ fn main() {
         g.step(Default::default());
     }
     save(&g, &dir, "0_title");
-    let mut seen = [false; 6];
+    let mut seen = [false; 7];
     let mut once = |i: usize, when: bool, g: &Game, name: &str| {
         if when && !seen[i] {
             seen[i] = true;
@@ -35,6 +35,7 @@ fn main() {
         once(2, play && g.loops.age == 4 && g.loops.caught >= 2, &g, "3_loop");
         once(3, matches!(g.phase, Phase::Vote { .. }), &g, "4_vote");
         once(4, play && g.boss_wave() && g.shots.all().len() >= 6, &g, "5_boss");
+        once(6, play && g.knot_age == 60 && g.ships.iter().all(|s| s.pins().iter().any(|p| p.tied)), &g, "2_knot");
         once(5, matches!(g.phase, Phase::Over { .. }), &g, "6_over");
     }
 }

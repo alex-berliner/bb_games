@@ -4,7 +4,7 @@
 use core::fmt::Write;
 
 use crate::loops::CELL;
-use crate::{Game, Kind, Mode, Phase, Rival, Ship, FACTIONS, HEADINGS, HORN_FX, MOTIONS, QUIPS};
+use crate::{Game, Kind, Mode, Phase, Rival, Ship, FACTIONS, HEADINGS, HORN_FX, KNOT_FX, MOTIONS, QUIPS};
 use font8x8::legacy::BASIC_LEGACY;
 
 pub const W: usize = 320;
@@ -317,8 +317,12 @@ fn title(c: &mut Canvas, g: &Game, mode: Mode, ready: bool, seat: usize) {
         c.text(20, y, 2, if on { TAPE[seat] + 1 } else { FAINT }, name);
         c.text(W as i32 - 20 - what.len() as i32 * 8, y + 4, 1, if on { CHALK } else { FAINT }, what);
     }
-    for (i, l) in ["A: DASH AND PIN TAPE. LOOP YOUR RIVALS", "B: HONK. LOOP A FALLEN PARTNER TO HELP"].iter().enumerate() {
-        c.centred(416 + i as i32 * 12, 1, CHALK, l);
+    let goal = match mode {
+        Mode::Solidarity => ["TOUCH SHIPS: TIE TAPES. MEET TO CLOSE", "LOOP A FALLEN PARTNER TO HELP"],
+        Mode::Schism => ["LOOP THE OTHER SHIP", "TO TAKE A HEART"],
+    };
+    for (i, l) in ["A: DASH AND PIN TAPE   B: HONK", goal[0], goal[1]].iter().enumerate() {
+        c.centred(412 + i as i32 * 12, 1, CHALK, l);
     }
     let ask = if ready { "WAITING..." } else { "PRESS A" };
     if ready || g.tick / 30 % 2 == 0 {
@@ -363,7 +367,15 @@ fn field(c: &mut Canvas, g: &Game) {
         for p in s.pins() {
             let (x, y) = at(p.at.to_px());
             c.disc(x, y, 3, TAPE[seat] + 1);
+            if p.tied {
+                c.disc(x, y, 5, CHALK);
+                c.disc(x - 1, y, 2, TAPE[0]);
+                c.disc(x + 2, y, 2, TAPE[1]);
+            }
         }
+    }
+    if g.knot_age < KNOT_FX {
+        c.ring(at(g.knot_at.to_px()), 6 + g.knot_age as i32, 2, CHALK);
     }
     for r in g.rivals.all() {
         rival(c, at(r.pos.to_px()), r);

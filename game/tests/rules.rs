@@ -82,6 +82,55 @@ fn looping_a_fallen_partner_brings_them_back() {
     assert!(!g.ships[1].down());
 }
 
+/// Each ship dashes out to its own side, up, and back in; true if that closed a shared loop.
+fn go_round(mode: Mode, xs: [i32; 2]) -> bool {
+    let mut g = started(5, mode);
+    for i in 0..2 {
+        g.ships[i].pos = V::px(xs[i], 300 - 16 * i as i32);
+        g.ships[i].safe = 1000;
+    }
+    hold(&mut g, [NONE, NONE], 2);
+    let mut shared = false;
+    // Right, up, left for seat 1; left, up, right for seat 2, as each sees it.
+    for dirs in [[2, 2], [1, 4], [8, 8]] {
+        g.step(dirs.map(|dirs| Buttons { dirs, a: true, ..NONE }));
+        for _ in 0..40 {
+            g.step([NONE, NONE]);
+            shared |= g.loops.age == 0 && g.loops.seats == 0b11;
+        }
+    }
+    shared
+}
+
+#[test]
+fn ships_that_touch_part_and_touch_again_close_a_loop() {
+    assert!(go_round(Mode::Solidarity, [160, 160]));
+    assert!(!go_round(Mode::Solidarity, [190, 130]), "never touched");
+    assert!(!go_round(Mode::Schism, [160, 160]), "rivals do not share tape");
+}
+
+#[test]
+fn staying_together_ties_one_knot() {
+    let mut g = started(5, Mode::Solidarity);
+    for i in 0..2 {
+        g.ships[i].pos = V::px(160 + 16 * i as i32, 300);
+        g.ships[i].safe = 1000;
+    }
+    hold(&mut g, [NONE, NONE], 60);
+    assert!(g.ships.iter().all(|s| s.pins().len() == 1 && s.pins()[0].tied));
+}
+
+#[test]
+fn flying_over_a_partners_pin_ties_on_to_it() {
+    let mut g = started(5, Mode::Solidarity);
+    g.ships[0].pos = V::px(100, 300);
+    dash_square(&mut g, &[2]);
+    let pin = g.ships[0].pins()[0].at;
+    g.ships[1].pos = pin;
+    g.step([NONE, NONE]);
+    assert!(g.ships[1].pins().len() == 1 && g.ships[1].pins()[0].at == pin);
+}
+
 /// Self-played runs, a quarter of the seeds each so they run side by side.
 fn runs(part: u32, mode: Mode) {
     let (mut waves, mut overs, mut chairs, mut shared, mut best) = (0, 0, 0, 0, 0);
