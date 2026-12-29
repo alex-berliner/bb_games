@@ -1,5 +1,6 @@
 //! Glow Burrow on the BattleBoy: buttons in, frames out, 60 times a second.
-//! Console: `stat` says what the game is doing, `demo` lets it play itself (again to stop).
+//! Console: `stat` says what the game is doing, `demo` lets it play itself (again to stop),
+//! `wash` alternates white and black for 5 minutes to fade a retained image (any button ends it).
 
 #![no_std]
 #![no_main]
@@ -12,7 +13,7 @@ use bb_hal::keys::{self, Action, Key, KeyEvent};
 use bb_hal::tiles::{Indexed, Tiles};
 use bb_hal::usb;
 use embassy_executor::Spawner;
-use embassy_time::{Duration, Instant, Ticker};
+use embassy_time::{Duration, Instant, Ticker, Timer};
 use glow_burrow_game::draw::{draw, H, PALETTE, W};
 use glow_burrow_game::{Buttons, Game, TICKS_PER_S};
 
@@ -20,6 +21,8 @@ use glow_burrow_game::{Buttons, Game, TICKS_PER_S};
 static TAPPED: [AtomicU16; 2] = [AtomicU16::new(0), AtomicU16::new(0)];
 static DEMO: AtomicBool = AtomicBool::new(false);
 static STAT: AtomicBool = AtomicBool::new(false);
+static WASH: AtomicBool = AtomicBool::new(false);
+const WASH_S: u32 = 300;
 
 fn on_key(k: KeyEvent) {
     if k.action == Action::Press {
@@ -34,7 +37,11 @@ fn on_line(line: &str) {
             let on = !DEMO.fetch_xor(true, Relaxed);
             usb::log_line(if on { "[game] demo on" } else { "[game] demo off" });
         }
-        _ => usb::log_line("[game] stat, demo"),
+        "wash" => {
+            WASH.store(true, Relaxed);
+            usb::log_line("[game] washing the screen; any button ends it");
+        }
+        _ => usb::log_line("[game] stat, demo, wash"),
     }
 }
 
@@ -75,6 +82,28 @@ async fn main(spawner: Spawner) {
     let mut ticker = Ticker::every(Duration::from_hz(TICKS_PER_S as u64));
     let (mut frames, mut busy_us, mut worst_us, mut since) = (0u64, 0u64, 0u64, Instant::now());
     loop {
+        if WASH.swap(false, Relaxed) {
+            for t in &TAPPED {
+                t.store(0, Relaxed);
+            }
+            // One second each: slow enough not to strobe.
+            'wash: for s in 0..WASH_S {
+                let color = if s % 2 == 0 { 0xFFFF } else { 0x0000 };
+                lcd.fill_rect(0, 0, W as u16, H as u16, color).await;
+                for _ in 0..20 {
+                    if TAPPED.iter().any(|t| t.load(Relaxed) != 0) {
+                        break 'wash;
+                    }
+                    Timer::after(Duration::from_millis(50)).await;
+                }
+            }
+            for t in &TAPPED {
+                t.store(0, Relaxed);
+            }
+            tiles = Tiles::new(); // repaint everything
+            ticker.reset();
+            usb::log_line("[game] wash done");
+        }
         let t = Instant::now();
         let mut input = [buttons(0), buttons(1)];
         if DEMO.load(Relaxed) {
