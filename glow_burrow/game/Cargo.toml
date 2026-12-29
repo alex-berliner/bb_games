@@ -1,0 +1,8 @@
+[package]
+name = "glow-burrow-game"
+version = "0.1.0"
+edition = "2021"
+description = "Glow Burrow's rules and drawing, with no hardware in them"
+
+[dependencies]
+font8x8 = { version = "0.3", default-features = false }
