@@ -1,7 +1,7 @@
 //! Shelf Life on the BattleBoy: buttons in, frames out, 60 times a second.
 //! Console: `stat` says what the game is doing, `demo` lets it play itself (again to stop).
 
-#![no_std]
+#![cfg_attr(target_os = "none", no_std)]
 #![no_main]
 
 extern crate alloc;

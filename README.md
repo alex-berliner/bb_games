@@ -19,7 +19,8 @@ and race to stock their pantries.
 (cd game && cargo test --release)
 (cd fw && cargo build --release)
 ../bb_common/tools/flash.sh fw/target/thumbv8m.main-none-eabihf/release/shelflife
+../bb_common/tools/web.sh fw            # play it in a browser
 ../bb_common/tools/console.py 3 stat    # or demo: it plays itself
 ```
 
-Last updated: 2026-12-29 14:52:37 EST
+Last updated: 2026-12-29 15:39:43 EST
